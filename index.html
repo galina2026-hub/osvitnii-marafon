@@ -47,7 +47,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
  <div class="hero">
   <span class="pill">ІНТЕРАКТИВНА НАВЧАЛЬНА ПЛАТФОРМА</span>
   <h1>Перевір свої знання у грі!</h1>
-  <p class="muted">Обери предмет, введи ім'я та вирушай назустріч цікавим завданням.</p>
+  <p class="muted">Введи ім'я та код гри від учителя, обери предмет і виконуй завдання.</p>
   <label for="player">Ім'я учасника</label>
   <input id="player" maxlength="35" placeholder="Наприклад, Марійка">
  </div>
@@ -88,7 +88,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
    <div class="stat">Результат<b id="percent">0%</b></div>
   </div>
   <div id="resultMessage" class="feedback good" style="margin-top:18px"></div>
-  <h2>Твій результат</h2><p class="muted">Результат збережено в рейтингу цього браузера.</p>
+  <h2>Твій результат</h2><p class="muted">Результат надсилається до спільної бази даних платформи.</p>
   <button class="btn" onclick="goHome()">На головну</button>
   <button class="btn secondary" onclick="showTab('rating')">Переглянути рейтинг</button>
  </div>
@@ -97,7 +97,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
 <section id="teacher" class="hidden">
  <div class="panel">
   <span class="pill">РЕЖИМ УЧИТЕЛЯ</span><h1>Конструктор навчальних ігор</h1>
-  <p class="muted">Додавайте власні запитання, правильні відповіді, пояснення та посилання на відео. Дані зберігаються у цьому браузері.</p>
+  <p class="muted">Цей редактор поки працює локально в браузері. Щоб публікувати спільні ігри для учнів, наступним етапом підключимо захищений кабінет учителя.</p>
   <div class="grid">
    <div><label>Предмет</label><select id="editSubject"><option value="math">Математика</option><option value="physics">Фізика</option><option value="finance">Фінансова грамотність</option></select></div>
    <div><label>Клас</label><select id="editGrade"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option></select></div>
@@ -126,7 +126,7 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
 
 <section id="rating" class="hidden">
  <div class="panel">
-  <h1>🏅 Таблиця результатів</h1><p class="muted">Найкращі результати, збережені на цьому пристрої та в цьому браузері.</p>
+  <h1>🏅 Таблиця результатів</h1><p class="muted">Тут поки відображаються результати, збережені в цьому браузері. Загальний рейтинг учнів підключимо окремо.</p>
   <div id="ratingTable"></div>
   <button class="btn secondary" onclick="exportResults()">Завантажити результати CSV</button>
   <button class="btn danger" onclick="clearResults()">Очистити рейтинг</button>
@@ -134,7 +134,14 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
 </section>
 </main>
 <footer>Освітній марафон • Перша робоча версія • Навчайся із задоволенням!</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Публічні налаштування Supabase. Secret/service_role ключ тут НЕ використовується.
+const SUPABASE_URL = "https://csiqhpqpdgxhxdxmbkgh.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Mk15dQqukOVdPcxvml9dtA_QYMLlobX";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentGameCode = "", currentGameId = null, submittedAnswers = [], gameStartedAt = 0;
+
 const defaults={
  math:[
  {q:"Обчисли: 25 · 4 + 18.",a:["118","172","100","82"],c:0,p:10,e:"Спочатку множення: 25 · 4 = 100. Потім додавання: 100 + 18 = 118."},
@@ -165,11 +172,33 @@ let editList=[];
 function allQ(s){return [...(defaults[s]||[]),...(custom[s]||[])];}
 function showTab(tab){document.querySelectorAll("main>section").forEach(x=>x.classList.add("hidden"));document.getElementById(tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="rating")renderRating();if(tab==="teacher")renderEditor();}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-function chooseSubject(s){player=document.getElementById("player").value.trim();if(!player){alert("Спочатку введіть своє ім'я.");document.getElementById("player").focus();return;}subject=s;activeQuestions=allQ(s).map(q=>({...q}));if(!activeQuestions.length){alert("У цій грі ще немає запитань. Додайте їх у кабінеті вчителя.");return;}idx=0;score=0;correctN=0;document.getElementById("gameSubject").textContent=names[s];document.getElementById("playerLabel").textContent="Учасник: "+player;showTab("game");renderQuestion();}
-function renderQuestion(){answered=false;let q=activeQuestions[idx];document.getElementById("counter").textContent=`Запитання ${idx+1} із ${activeQuestions.length}`;document.getElementById("bar").style.width=(idx/activeQuestions.length*100)+"%";document.getElementById("points").textContent="⭐ "+score+" балів";document.getElementById("question").textContent=q.q;document.getElementById("feedback").className="feedback hidden";document.getElementById("next").classList.add("hidden");let opts=document.getElementById("options");opts.innerHTML="";q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="option";b.textContent=["А","Б","В","Г"][i]+". "+a;b.onclick=()=>answer(i);opts.appendChild(b);});}
-function answer(n){if(answered)return;answered=true;let q=activeQuestions[idx],buttons=[...document.querySelectorAll(".option")];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");if(i===n&&n!==q.c)b.classList.add("wrong");});let ok=n===q.c;if(ok){score+=Number(q.p)||10;correctN++;}let f=document.getElementById("feedback");f.className="feedback "+(ok?"good":"bad");f.innerHTML=`<b>${ok?"Чудово! Правильна відповідь!":"Не зовсім так. Спробуй запам'ятати."}</b><p>${escapeHtml(q.e||"")}</p>${q.video?`<a class="video" href="${safeUrl(q.video)}" target="_blank" rel="noopener">▶ Переглянути відеопояснення</a>`:""}`;document.getElementById("points").textContent="⭐ "+score+" балів";document.getElementById("next").textContent=idx===activeQuestions.length-1?"Завершити гру":"Наступне запитання →";document.getElementById("next").classList.remove("hidden");}
+async function chooseSubject(s){
+ player=document.getElementById("player").value.trim();
+ currentGameCode=document.getElementById("gameCode").value.trim();
+ if(!player){alert("Спочатку введіть своє ім'я.");document.getElementById("player").focus();return;}
+ if(!currentGameCode){alert("Введіть код гри, який надав учитель.");document.getElementById("gameCode").focus();return;}
+ subject=s;
+ try{
+  const {data:game,error:gameError}=await supabaseClient.from("games").select("id,title,subject").eq("access_code",currentGameCode).eq("is_published",true).maybeSingle();
+  if(gameError) throw gameError;
+  if(!game){alert("Гру з таким кодом не знайдено. Перевірте код або зверніться до вчителя.");return;}
+  if(game.subject!==names[s]){alert("Цей код належить предмету «"+game.subject+"». Оберіть відповідний предмет.");return;}
+  const {data:qs,error:qError}=await supabaseClient.from("questions").select("id,question_text,options,image_url,video_url,explanation,position").eq("game_id",game.id).eq("is_active",true).order("position",{ascending:true});
+  if(qError) throw qError;
+  if(!qs||!qs.length){alert("У цій грі ще немає активних запитань.");return;}
+  currentGameId=game.id;
+  activeQuestions=qs.map(q=>({id:q.id,q:q.question_text,a:Array.isArray(q.options)?q.options:[],e:q.explanation||"",video:q.video_url||"",image:q.image_url||""}));
+  if(activeQuestions.some(q=>q.a.length!==4)){alert("У грі є запитання, для яких потрібно налаштувати чотири варіанти відповіді. Повідомте вчителя.");return;}
+  idx=0;score=0;correctN=0;submittedAnswers=[];gameStartedAt=Date.now();
+  document.getElementById("gameSubject").textContent=game.title||names[s];
+  document.getElementById("playerLabel").textContent="Учасник: "+player;
+  showTab("game");renderQuestion();
+ }catch(err){console.error(err);alert("Не вдалося завантажити гру з бази даних. Перевірте, чи виконано SQL-налаштування Supabase та чи опублікована гра.");}
+}
+function renderQuestion(){answered=false;let q=activeQuestions[idx];document.getElementById("counter").textContent=`Запитання ${idx+1} із ${activeQuestions.length}`;document.getElementById("bar").style.width=(idx/activeQuestions.length*100)+"%";document.getElementById("points").textContent="⭐ "+score+" правильних";document.getElementById("question").textContent=q.q;document.getElementById("feedback").className="feedback hidden";document.getElementById("next").classList.add("hidden");let opts=document.getElementById("options");opts.innerHTML="";if(q.image){let img=document.createElement("img");img.src=safeUrl(q.image);img.alt="Ілюстрація до запитання";img.style="max-width:100%;max-height:320px;display:block;margin:12px auto;border-radius:12px";opts.appendChild(img);}q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="option";b.textContent=["А","Б","В","Г"][i]+". "+a;b.onclick=()=>answer(i);opts.appendChild(b);});}
+function answer(n){if(answered)return;answered=true;let q=activeQuestions[idx];submittedAnswers.push({question_id:q.id,option:n});document.querySelectorAll(".option").forEach(b=>b.disabled=true);let f=document.getElementById("feedback");f.className="feedback";f.innerHTML=`<b>Відповідь збережено!</b><p>${escapeHtml(q.e||"Після завершення гри система перевірить відповіді та підрахує результат.")}</p>${q.video?`<a class="video" href="${safeUrl(q.video)}" target="_blank" rel="noopener">▶ Переглянути відеопояснення</a>`:""}`;document.getElementById("next").textContent=idx===activeQuestions.length-1?"Завершити гру":"Наступне запитання →";document.getElementById("next").classList.remove("hidden");}
 function nextQuestion(){if(idx<activeQuestions.length-1){idx++;renderQuestion();}else finishGame();}
-function finishGame(){let pct=Math.round(correctN/activeQuestions.length*100);results.push({player,subject:names[subject],correct:correctN,total:activeQuestions.length,score,pct,date:new Date().toLocaleString("uk-UA")});localStorage.setItem("om_results",JSON.stringify(results));document.getElementById("resultGreeting").textContent=player+", дякуємо за участь у грі з предмета «"+names[subject]+"»!";document.getElementById("correctCount").textContent=correctN+"/"+activeQuestions.length;document.getElementById("finalPoints").textContent=score;document.getElementById("percent").textContent=pct+"%";document.getElementById("resultMessage").textContent=pct>=80?"Чудовий результат! Ти добре засвоїв(ла) матеріал.":pct>=50?"Гарна робота! Повтори пояснення до складних запитань і спробуй ще раз.":"Не засмучуйся! Переглянь матеріал і повертайся до гри — усе вийде.";showTab("result");}
+async function finishGame(){const btn=document.getElementById("next");btn.disabled=true;btn.textContent="Зберігаємо результат…";try{const elapsed=Math.max(0,Math.round((Date.now()-gameStartedAt)/1000));const {data,error}=await supabaseClient.rpc("submit_game_attempt",{p_game_code:currentGameCode,p_student_name:player,p_answers:submittedAnswers,p_duration_seconds:elapsed});if(error)throw error;const result=Array.isArray(data)?data[0]:data;correctN=Number(result.score)||0;const total=Number(result.total_questions)||activeQuestions.length;score=correctN;const pct=total?Math.round(correctN/total*100):0;results.push({player,subject:names[subject],correct:correctN,total,score,pct,date:new Date().toLocaleString("uk-UA")});localStorage.setItem("om_results",JSON.stringify(results));document.getElementById("resultGreeting").textContent=player+", дякуємо за участь у грі «"+names[subject]+"»!";document.getElementById("correctCount").textContent=correctN+"/"+total;document.getElementById("finalPoints").textContent=score;document.getElementById("percent").textContent=pct+"%";document.getElementById("resultMessage").textContent=pct>=80?"Чудовий результат! Ти добре засвоїв(ла) матеріал.":pct>=50?"Гарна робота! Повтори пояснення до складних запитань і спробуй ще раз.":"Не засмучуйся! Переглянь матеріал і повертайся до гри — усе вийде.";showTab("result");}catch(err){console.error(err);alert("Не вдалося зберегти результат. Перевірте, чи створена SQL-функція submit_game_attempt у Supabase. Ваші відповіді залишаються на цій сторінці — можна спробувати завершити ще раз.");}finally{btn.disabled=false;}}
 function goHome(){showTab("home");}
 function renderEditor(){let s=document.getElementById("editSubject").value;editList=[...(custom[s]||[])];renderQuestionList();}
 document.getElementById("editSubject").onchange=renderEditor;
