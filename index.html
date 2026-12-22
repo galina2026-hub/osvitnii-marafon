@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Освітній марафон</title>
+<style>
+:root{--blue:#267bd6;--ink:#1d2b45;--muted:#66748b;--bg:#f3f7fc;--line:#e2eaf4;--green:#15966b;--orange:#ed9b27}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#1768bf,#49a6e9);color:white;padding:22px max(20px,calc((100% - 1100px)/2));}
+.brand{font-weight:900;font-size:clamp(24px,4vw,36px);letter-spacing:.4px}.tag{opacity:.9;margin-top:6px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}nav button{border:1px solid #ffffff66;background:#ffffff1c;color:white;padding:10px 15px;border-radius:12px;cursor:pointer;font-weight:700}nav button.active,nav button:hover{background:white;color:#1768bf}
+main{max-width:1100px;margin:25px auto;padding:0 18px 50px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 8px 26px #24456b0c;margin-bottom:18px}
+.hero{background:linear-gradient(135deg,#e7f3ff,#f7fbff);border:1px solid #d6e9fb;border-radius:18px;padding:24px;margin-bottom:18px}
+h1,h2,h3{margin-top:0}h1{font-size:clamp(25px,4vw,36px)}h2{font-size:23px}.muted{color:var(--muted)}.small{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.subject{border:1px solid var(--line);border-radius:17px;padding:20px;cursor:pointer;transition:.15s;background:white;text-align:left;color:var(--ink)}.subject:hover{transform:translateY(-3px);border-color:#8dbce9;box-shadow:0 8px 20px #24456b12}
+.subject .emoji{font-size:36px}.subject strong{display:block;font-size:19px;margin:10px 0 5px}
+label{display:block;font-weight:700;margin:13px 0 7px}input,select,textarea{width:100%;padding:12px 13px;border:1px solid #ccd8e7;border-radius:11px;font:inherit;background:white;color:var(--ink)}textarea{min-height:80px;resize:vertical}
+.btn{border:0;border-radius:12px;padding:12px 18px;background:var(--blue);color:white;font-weight:700;font-size:15px;cursor:pointer}.btn:hover{filter:brightness(.95)}.btn.secondary{background:#eaf2fb;color:#245b91}.btn.green{background:var(--green)}.btn.orange{background:var(--orange);color:#362408}.btn.danger{background:#fae9e9;color:#a22}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.progress{height:9px;background:#e8eef6;border-radius:99px;overflow:hidden;margin:15px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#267bd6,#43b7b0);width:0;transition:.25s}
+.option{display:block;width:100%;text-align:left;padding:15px;border:1px solid var(--line);border-radius:13px;background:white;margin:9px 0;cursor:pointer;font-size:16px;color:var(--ink)}.option:hover{border-color:var(--blue);background:#f5faff}.option.correct{border-color:#4db58c;background:#eaf8f1}.option.wrong{border-color:#e58b8b;background:#fff0f0}.option:disabled{cursor:default}
+.feedback{padding:15px;border-radius:13px;margin:14px 0;background:#f0f6fd}.feedback.good{background:#eaf8f1}.feedback.bad{background:#fff3e9}
+.stat{background:#f5f8fc;border:1px solid var(--line);padding:16px;border-radius:14px}.stat b{font-size:25px;display:block;margin-top:5px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:13px}
+.hidden{display:none!important}.pill{display:inline-block;padding:6px 10px;border-radius:99px;background:#eaf2fb;color:#245b91;font-size:12px;font-weight:700}
+.questionbox{font-size:21px;line-height:1.4;font-weight:700;margin:20px 0}
+.video{display:inline-block;margin-top:8px;color:#1768bf;font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
+@media(max-width:600px){header{padding:18px}.row{display:block}.row .btn{width:100%;margin-top:8px}nav button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">🎓 ОСВІТНІЙ МАРАФОН</div>
+ <div class="tag">Грай • Думай • Перемагай • Навчайся</div>
+ <nav>
+  <button class="active" data-tab="home">Головна</button>
+  <button data-tab="teacher">Кабінет учителя</button>
+  <button data-tab="rating">Рейтинг</button>
+ </nav>
+</header>
+<main>
+<section id="home">
+ <div class="hero">
+  <span class="pill">ІНТЕРАКТИВНА НАВЧАЛЬНА ПЛАТФОРМА</span>
+  <h1>Перевір свої знання у грі!</h1>
+  <p class="muted">Введи ім'я та код гри від учителя, обери предмет і виконуй завдання.</p>
+  <label for="player">Ім'я учасника</label>
+  <input id="player" maxlength="35" placeholder="Наприклад, Марійка">
+  <label for="gameCode">Код гри від учителя</label>
+  <input id="gameCode" maxlength="30" autocomplete="off" placeholder="Введіть код гри">
+ </div>
+ <h2>Обери напрям</h2>
+ <div class="grid">
+  <button class="subject" onclick="chooseSubject('math')"><span class="emoji">➗</span><strong>Математика</strong><span class="muted">Обчислення, логіка та задачі</span></button>
+  <button class="subject" onclick="chooseSubject('physics')"><span class="emoji">⚛️</span><strong>Фізика</strong><span class="muted">Закони, явища та досліди</span></button>
+  <button class="subject" onclick="chooseSubject('finance')"><span class="emoji">💰</span><strong>Фінансова грамотність</strong><span class="muted">Гроші, бюджет і підприємництво</span></button>
+ </div>
+ <div class="panel" style="margin-top:18px">
+  <h2>Як грати?</h2>
+  <div class="grid">
+   <div>🧑‍🎓 <b>1. Представся</b><p class="small">Введи своє ім'я.</p></div>
+   <div>🎯 <b>2. Обери предмет</b><p class="small">Виконай усі завдання гри.</p></div>
+   <div>⭐ <b>3. Зароби бали</b><p class="small">Отримай пояснення та результат.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="game" class="hidden">
+ <div class="panel">
+  <div class="topline"><span class="pill" id="gameSubject"></span><span class="pill" id="counter"></span></div>
+  <div class="progress"><span id="bar"></span></div>
+  <div class="topline"><span class="muted" id="playerLabel"></span><span class="pill" id="points">⭐ 0 балів</span></div>
+  <div class="questionbox" id="question"></div>
+  <div id="options"></div>
+  <div id="feedback" class="feedback hidden"></div>
+  <div class="row" style="margin-top:16px"><button id="next" class="btn hidden" onclick="nextQuestion()">Наступне запитання →</button><button class="btn secondary" onclick="goHome()">Завершити гру</button></div>
+ </div>
+</section>
+
+<section id="result" class="hidden">
+ <div class="panel">
+  <h1>🏆 Гру завершено!</h1><p id="resultGreeting" class="muted"></p>
+  <div class="grid">
+   <div class="stat">Правильні відповіді<b id="correctCount">0/0</b></div>
+   <div class="stat">Набрано балів<b id="finalPoints">0</b></div>
+   <div class="stat">Результат<b id="percent">0%</b></div>
+  </div>
+  <div id="resultMessage" class="feedback good" style="margin-top:18px"></div>
+  <h2>Твій результат</h2><p class="muted">Результат надсилається до спільної бази даних платформи.</p>
+  <button class="btn" onclick="goHome()">На головну</button>
+  <button class="btn secondary" onclick="showTab('rating')">Переглянути рейтинг</button>
+ </div>
+</section>
+
+<section id="teacher" class="hidden">
+ <div class="panel">
+  <span class="pill">РЕЖИМ УЧИТЕЛЯ</span><h1>Конструктор навчальних ігор</h1>
+  <p class="muted">Цей редактор поки працює локально в браузері. Щоб публікувати спільні ігри для учнів, наступним етапом підключимо захищений кабінет учителя.</p>
+  <div class="grid">
+   <div><label>Предмет</label><select id="editSubject"><option value="math">Математика</option><option value="physics">Фізика</option><option value="finance">Фінансова грамотність</option></select></div>
+   <div><label>Клас</label><select id="editGrade"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option></select></div>
+  </div>
+  <label>Назва гри / теми</label><input id="gameTitle" placeholder="Наприклад, Теплові явища">
+  <hr>
+  <h2>Додати запитання</h2>
+  <label>Текст запитання</label><textarea id="qText" placeholder="Введіть запитання"></textarea>
+  <div class="grid">
+   <div><label>Варіант А</label><input id="a0"></div><div><label>Варіант Б</label><input id="a1"></div>
+   <div><label>Варіант В</label><input id="a2"></div><div><label>Варіант Г</label><input id="a3"></div>
+  </div>
+  <div class="grid">
+   <div><label>Правильна відповідь</label><select id="correct"><option value="0">А</option><option value="1">Б</option><option value="2">В</option><option value="3">Г</option></select></div>
+   <div><label>Бали за відповідь</label><input id="qPoints" type="number" min="1" max="100" value="10"></div>
+  </div>
+  <label>Пояснення відповіді</label><textarea id="explain" placeholder="Коротко поясніть, чому відповідь правильна"></textarea>
+  <label>Посилання на відеопояснення (YouTube або інше)</label><input id="videoUrl" type="url" placeholder="https://...">
+  <div class="row"><button class="btn green" onclick="addQuestion()">＋ Додати запитання</button><button class="btn secondary" onclick="clearEditor()">Очистити поля</button></div>
+  <p id="editorNotice" class="small"></p>
+  <hr><div class="topline"><h2>Запитання у вибраній грі</h2><span class="pill" id="questionCount">0 запитань</span></div>
+  <div id="questionList"></div>
+  <div class="row" style="margin-top:15px"><button class="btn" onclick="saveGame()">Зберегти гру</button><button class="btn secondary" onclick="exportData()">Експортувати резервну копію</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Імпортувати копію</button><input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)"></div>
+ </div>
+</section>
+
+<section id="rating" class="hidden">
+ <div class="panel">
+  <h1>🏅 Таблиця результатів</h1><p class="muted">Тут поки відображаються результати, збережені в цьому браузері. Загальний рейтинг учнів підключимо окремо.</p>
+  <div id="ratingTable"></div>
+  <button class="btn secondary" onclick="exportResults()">Завантажити результати CSV</button>
+  <button class="btn danger" onclick="clearResults()">Очистити рейтинг</button>
+ </div>
+</section>
+</main>
+<footer>Освітній марафон • Перша робоча версія • Навчайся із задоволенням!</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Публічні налаштування Supabase. Secret/service_role ключ тут НЕ використовується.
+const SUPABASE_URL = "https://csiqhpqpdgxhxdxmbkgh.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Mk15dQqukOVdPcxvml9dtA_QYMLlobX";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentGameCode = "", currentGameId = null, submittedAnswers = [], gameStartedAt = 0;
+
+const defaults={
+ math:[
+ {q:"Обчисли: 25 · 4 + 18.",a:["118","172","100","82"],c:0,p:10,e:"Спочатку множення: 25 · 4 = 100. Потім додавання: 100 + 18 = 118."},
+ {q:"Яка частина числа 60 дорівнює 15?",a:["1/2","1/4","1/3","1/5"],c:1,p:10,e:"15/60 = 1/4. Отже, 15 — це чверть числа 60."},
+ {q:"Знайди 20% від 150.",a:["15","20","30","50"],c:2,p:10,e:"20% = 0,2. 150 · 0,2 = 30."},
+ {q:"Периметр квадрата зі стороною 7 см дорівнює…",a:["14 см","21 см","28 см","49 см"],c:2,p:10,e:"Периметр квадрата P = 4a = 4 · 7 = 28 см."},
+ {q:"Розв'яжи рівняння: x + 17 = 42.",a:["25","59","35","24"],c:0,p:10,e:"x = 42 − 17 = 25."}
+ ],
+ physics:[
+ {q:"Який прилад вимірює температуру?",a:["Барометр","Термометр","Динамометр","Амперметр"],c:1,p:10,e:"Температуру вимірюють термометром."},
+ {q:"У яких одиницях у СІ вимірюють кількість теплоти?",a:["У джоулях","У ватах","У градусах","У паскалях"],c:0,p:10,e:"Кількість теплоти, як і енергію, вимірюють у джоулях (Дж)."},
+ {q:"Який спосіб теплопередачі можливий у вакуумі?",a:["Теплопровідність","Конвекція","Випромінювання","Усі три"],c:2,p:10,e:"Випромінювання може поширюватися у вакуумі, адже не потребує середовища."},
+ {q:"Що відбувається з більшістю тіл під час нагрівання?",a:["Стискаються","Розширюються","Зникають","Не змінюються"],c:1,p:10,e:"Більшість тіл під час нагрівання розширюється."},
+ {q:"Як називається перехід речовини з рідкого стану в газоподібний?",a:["Плавлення","Конденсація","Кристалізація","Пароутворення"],c:3,p:10,e:"Пароутворення — перехід речовини з рідкого стану в газоподібний."}
+ ],
+ finance:[
+ {q:"Що таке сімейний бюджет?",a:["План доходів і витрат родини","Лише заощадження","Список покупок на день","Кредит у банку"],c:0,p:10,e:"Сімейний бюджет — це план доходів і витрат сім'ї за певний період."},
+ {q:"Яка дія найкраще допомагає контролювати витрати?",a:["Купувати все зі знижкою","Вести облік доходів і витрат","Позичати гроші щомісяця","Не планувати покупки"],c:1,p:10,e:"Облік витрат допомагає бачити, куди спрямовуються гроші, і планувати бюджет."},
+ {q:"Що таке заощадження?",a:["Усі щоденні витрати","Гроші, відкладені для майбутніх потреб","Борг перед банком","Податок"],c:1,p:10,e:"Заощадження — частина доходу, яку не витрачають одразу, а відкладають на майбутнє."},
+ {q:"Що варто зробити перед купівлею дорогої речі?",a:["Купити негайно","Позичити гроші без плану","Порівняти пропозиції та оцінити потребу","Не перевіряти ціну"],c:2,p:10,e:"Порівняння цін і оцінка реальної потреби допомагають ухвалити обачливе рішення."},
+ {q:"Що означає фінансова подушка безпеки?",a:["Гроші на непередбачені ситуації","Гроші лише на розваги","Кредитна картка","Щомісячна комунальна оплата"],c:0,p:10,e:"Фінансова подушка — резерв заощаджень на випадок непередбачених витрат або втрати доходу."}
+ ]};
+const names={math:"Математика",physics:"Фізика",finance:"Фінансова грамотність"};
+let custom=JSON.parse(localStorage.getItem("om_custom")||'{"math":[],"physics":[],"finance":[]}');
+let results=JSON.parse(localStorage.getItem("om_results")||"[]");
+let activeQuestions=[],idx=0,score=0,correctN=0,player="",subject="",answered=false;
+let editList=[];
+function allQ(s){return [...(defaults[s]||[]),...(custom[s]||[])];}
+function showTab(tab){document.querySelectorAll("main>section").forEach(x=>x.classList.add("hidden"));document.getElementById(tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="rating")renderRating();if(tab==="teacher")renderEditor();}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+async function chooseSubject(s){
+ player=document.getElementById("player").value.trim();
+ currentGameCode=document.getElementById("gameCode").value.trim();
+ if(!player){alert("Спочатку введіть своє ім'я.");document.getElementById("player").focus();return;}
+ if(!currentGameCode){alert("Введіть код гри, який надав учитель.");document.getElementById("gameCode").focus();return;}
+ subject=s;
+ try{
+  const {data:game,error:gameError}=await supabaseClient.from("games").select("id,title,subject").eq("access_code",currentGameCode).eq("is_published",true).maybeSingle();
+  if(gameError) throw gameError;
+  if(!game){alert("Гру з таким кодом не знайдено. Перевірте код або зверніться до вчителя.");return;}
+  if(game.subject!==names[s]){alert("Цей код належить предмету «"+game.subject+"». Оберіть відповідний предмет.");return;}
+  const {data:qs,error:qError}=await supabaseClient.from("questions").select("id,question_text,options,image_url,video_url,explanation,position").eq("game_id",game.id).eq("is_active",true).order("position",{ascending:true});
+  if(qError) throw qError;
+  if(!qs||!qs.length){alert("У цій грі ще немає активних запитань.");return;}
+  currentGameId=game.id;
+  activeQuestions=qs.map(q=>({id:q.id,q:q.question_text,a:Array.isArray(q.options)?q.options:[],e:q.explanation||"",video:q.video_url||"",image:q.image_url||""}));
+  if(activeQuestions.some(q=>q.a.length!==4)){alert("У грі є запитання, для яких потрібно налаштувати чотири варіанти відповіді. Повідомте вчителя.");return;}
+  idx=0;score=0;correctN=0;submittedAnswers=[];gameStartedAt=Date.now();
+  document.getElementById("gameSubject").textContent=game.title||names[s];
+  document.getElementById("playerLabel").textContent="Учасник: "+player;
+  showTab("game");renderQuestion();
+ }catch(err){console.error(err);alert("Не вдалося завантажити гру з бази даних. Перевірте, чи виконано SQL-налаштування Supabase та чи опублікована гра.");}
+}
+function renderQuestion(){answered=false;let q=activeQuestions[idx];document.getElementById("counter").textContent=`Запитання ${idx+1} із ${activeQuestions.length}`;document.getElementById("bar").style.width=(idx/activeQuestions.length*100)+"%";document.getElementById("points").textContent="⭐ "+score+" правильних";document.getElementById("question").textContent=q.q;document.getElementById("feedback").className="feedback hidden";document.getElementById("next").classList.add("hidden");let opts=document.getElementById("options");opts.innerHTML="";if(q.image){let img=document.createElement("img");img.src=safeUrl(q.image);img.alt="Ілюстрація до запитання";img.style="max-width:100%;max-height:320px;display:block;margin:12px auto;border-radius:12px";opts.appendChild(img);}q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="option";b.textContent=["А","Б","В","Г"][i]+". "+a;b.onclick=()=>answer(i);opts.appendChild(b);});}
+function answer(n){if(answered)return;answered=true;let q=activeQuestions[idx];submittedAnswers.push({question_id:q.id,option:n});document.querySelectorAll(".option").forEach(b=>b.disabled=true);let f=document.getElementById("feedback");f.className="feedback";f.innerHTML=`<b>Відповідь збережено!</b><p>${escapeHtml(q.e||"Після завершення гри система перевірить відповіді та підрахує результат.")}</p>${q.video?`<a class="video" href="${safeUrl(q.video)}" target="_blank" rel="noopener">▶ Переглянути відеопояснення</a>`:""}`;document.getElementById("next").textContent=idx===activeQuestions.length-1?"Завершити гру":"Наступне запитання →";document.getElementById("next").classList.remove("hidden");}
+function nextQuestion(){if(idx<activeQuestions.length-1){idx++;renderQuestion();}else finishGame();}
+async function finishGame(){const btn=document.getElementById("next");btn.disabled=true;btn.textContent="Зберігаємо результат…";try{const elapsed=Math.max(0,Math.round((Date.now()-gameStartedAt)/1000));const {data,error}=await supabaseClient.rpc("submit_game_attempt",{p_game_code:currentGameCode,p_student_name:player,p_answers:submittedAnswers,p_duration_seconds:elapsed});if(error)throw error;const result=Array.isArray(data)?data[0]:data;correctN=Number(result.score)||0;const total=Number(result.total_questions)||activeQuestions.length;score=correctN;const pct=total?Math.round(correctN/total*100):0;results.push({player,subject:names[subject],correct:correctN,total,score,pct,date:new Date().toLocaleString("uk-UA")});localStorage.setItem("om_results",JSON.stringify(results));document.getElementById("resultGreeting").textContent=player+", дякуємо за участь у грі «"+names[subject]+"»!";document.getElementById("correctCount").textContent=correctN+"/"+total;document.getElementById("finalPoints").textContent=score;document.getElementById("percent").textContent=pct+"%";document.getElementById("resultMessage").textContent=pct>=80?"Чудовий результат! Ти добре засвоїв(ла) матеріал.":pct>=50?"Гарна робота! Повтори пояснення до складних запитань і спробуй ще раз.":"Не засмучуйся! Переглянь матеріал і повертайся до гри — усе вийде.";showTab("result");}catch(err){console.error(err);alert("Не вдалося зберегти результат. Перевірте, чи створена SQL-функція submit_game_attempt у Supabase. Ваші відповіді залишаються на цій сторінці — можна спробувати завершити ще раз.");}finally{btn.disabled=false;}}
+function goHome(){showTab("home");}
+function renderEditor(){let s=document.getElementById("editSubject").value;editList=[...(custom[s]||[])];renderQuestionList();}
+document.getElementById("editSubject").onchange=renderEditor;
+function addQuestion(){let q=document.getElementById("qText").value.trim(),a=[0,1,2,3].map(i=>document.getElementById("a"+i).value.trim()),c=Number(document.getElementById("correct").value),p=Number(document.getElementById("qPoints").value)||10,e=document.getElementById("explain").value.trim(),video=document.getElementById("videoUrl").value.trim();if(!q||a.some(x=>!x)){alert("Заповніть запитання та всі чотири варіанти відповіді.");return;}if(video&&!/^https?:\/\//i.test(video)){alert("Посилання на відео має починатися з http:// або https://");return;}editList.push({q,a,c,p,e,video});clearEditor();renderQuestionList();document.getElementById("editorNotice").textContent="Запитання додано до чернетки. Натисніть «Зберегти гру».";}
+function clearEditor(){["qText","a0","a1","a2","a3","explain","videoUrl"].forEach(id=>document.getElementById(id).value="");document.getElementById("correct").value="0";document.getElementById("qPoints").value="10";}
+function renderQuestionList(){let el=document.getElementById("questionList");document.getElementById("questionCount").textContent=editList.length+" запитань";el.innerHTML="";if(!editList.length){el.innerHTML='<p class="muted">Поки що власних запитань немає. Додайте перше вище.</p>';return;}editList.forEach((q,i)=>{let d=document.createElement("div");d.className="stat";d.style.margin="8px 0";let t=document.createElement("div");t.innerHTML=`<b>${i+1}. ${escapeHtml(q.q)}</b><div class="small">Правильна відповідь: ${["А","Б","В","Г"][q.c]} • ${q.p} балів</div>`;let del=document.createElement("button");del.className="btn danger";del.textContent="Видалити";del.style.marginTop="8px";del.onclick=()=>{editList.splice(i,1);renderQuestionList();};d.append(t,del);el.appendChild(d);});}
+function saveGame(){let s=document.getElementById("editSubject").value;if(!editList.length){alert("Додайте хоча б одне запитання.");return;}custom[s]=editList.map(q=>({...q}));localStorage.setItem("om_custom",JSON.stringify(custom));document.getElementById("editorNotice").textContent="Гру збережено! Власні запитання доступні учням у вибраному предметі.";alert("Гру збережено у цьому браузері.");}
+function renderRating(){let el=document.getElementById("ratingTable");if(!results.length){el.innerHTML='<p class="muted">Результатів поки немає. Пройдіть першу гру!</p>';return;}let sorted=[...results].sort((a,b)=>b.pct-a.pct||b.score-a.score);el.innerHTML="<table><thead><tr><th>Місце</th><th>Учасник</th><th>Предмет</th><th>Результат</th><th>Бали</th></tr></thead><tbody>"+sorted.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.player)}</td><td>${escapeHtml(r.subject)}</td><td>${r.correct}/${r.total} (${r.pct}%)</td><td>${r.score}</td></tr>`).join("")+"</tbody></table>";}
+function clearResults(){if(confirm("Видалити всі результати з цього браузера?")){results=[];localStorage.setItem("om_results","[]");renderRating();}}
+function exportResults(){let rows=[["Ім'я","Предмет","Правильні","Усього","Бали","Відсоток","Дата"],...results.map(r=>[r.player,r.subject,r.correct,r.total,r.score,r.pct,r.date])];download("rezultaty_marafonu.csv","\ufeff"+rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(";")).join("\n"),"text/csv;charset=utf-8");}
+function exportData(){let data={custom,results};download("osvitnii_marafon_backup.json",JSON.stringify(data,null,2),"application/json");}
+function importData(ev){let file=ev.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let d=JSON.parse(reader.result);if(d.custom){custom=d.custom;localStorage.setItem("om_custom",JSON.stringify(custom));}if(d.results){results=d.results;localStorage.setItem("om_results",JSON.stringify(results));}renderEditor();alert("Резервну копію імпортовано.");}catch(e){alert("Не вдалося прочитати файл резервної копії.");}};reader.readAsText(file);ev.target.value="";}
+function download(name,data,type){let a=document.createElement("a"),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function safeUrl(s){try{let u=new URL(s);return ["http:","https:"].includes(u.protocol)?u.href:"#";}catch(e){return "#";}}
+</script>
+</body></html>
